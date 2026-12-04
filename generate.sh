@@ -123,7 +123,7 @@ create_gfwlist_rsc() {
 # Source: ${SCRIPT_REPO}
 
 :global dnsserver
-/ip dns static remove [/ip dns static find forward-to=${DNS_SERVER} ]
+/ip dns static remove [/ip dns static find where comment="gfw-openwrt"]
 /ip dns static
 :local domainList {
 EOL
@@ -132,7 +132,9 @@ EOL
 }
 
 :foreach domain in=\$domainList do={
-    /ip dns static add forward-to=${DNS_SERVER} type=FWD address-list=${LIST_NAME} match-subdomain=yes name=\$domain
+    :if ([:len [/ip dns static find where name=\$domain]] = 0) do={
+        /ip dns static add forward-to=${DNS_SERVER} type=FWD address-list=${LIST_NAME} match-subdomain=yes name=\$domain comment="gfw-openwrt"
+    }
 }
 
 /ip dns cache flush
