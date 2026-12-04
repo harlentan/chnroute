@@ -2,7 +2,7 @@
 # Source: https://github.com/ruijzhan/chnroute
 
 :global dnsserver
-/ip dns static remove [/ip dns static find forward-to=$dnsserver ]
+/ip dns static remove [/ip dns static find where comment="gfw-openwrt"]
 /ip dns static
 :local domainList {
     "000webhost.com";
@@ -3031,6 +3031,7 @@
     "pximg.net";
     "python.com.tw";
     "qbittorrent.org";
+    "qgcmz.com";
     "qgirl.com.tw";
     "qi-gong.me";
     "qianbai.tw";
@@ -4037,6 +4038,7 @@
     "w-pool.com";
     "w3s.link";
     "waffle1999.com";
+    "waifulabs.com";
     "wainao.me";
     "walletconnect.com";
     "walletconnect.org";
@@ -4273,6 +4275,7 @@
     "xn--noss43i.com";
     "xn--oiq.cc";
     "xn--p8j9a0d9c9a.xn--q9jyb4c";
+    "xn--tiq30f9x7a5ym3tz.com";
     "xn--u2u927b.com";
     "xn--vuqv2cf7wzyig79c.com";
     "xnpool.com";
@@ -4430,8 +4433,10 @@
 }
 
 :foreach domain in=$domainList do={
-    /ip dns static add forward-to=$dnsserver type=FWD address-list=gfw_list match-subdomain=yes name=$domain
+    :if ([:len [/ip dns static find where name=$domain]] = 0) do={
+        /ip dns static add forward-to=$dnsserver type=FWD address-list=gfw_list match-subdomain=yes name=$domain comment="gfw-openwrt"
+    }
 }
 
 /ip dns cache flush
-/log info "GFW domain list updated with 4422 domains"
+/log info "GFW domain list updated with 4425 domains"
